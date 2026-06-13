@@ -1,0 +1,48 @@
+# typescript-silvery-long-text-append-flicker-demo
+
+## 简介
+
+与 Ink 闪屏 demo 同场景，用 **Silvery**（cell 级 diff，Ink 兼容 API）跑：120 行静态前缀 + 120 行末行每秒 append「字」。
+
+## 快速开始
+
+需要 **Node.js 24+**。
+
+```bash
+pnpm install
+pnpm start
+```
+
+按 `q` 退出。
+
+## 对照
+
+- 静态区：`[static …]`
+- 会变区：`[grow …]`
+
+## 已知问题：输出花屏
+
+`pnpm start` 后画面可能**乱**，不是 demo 文本生成错了，是 **Silvery cell 级增量 diff** 在此 stress case 下绘制失败。
+
+### 现象
+
+- 同一行重复出现（如 `[static 022]` 两次）
+- 中文被折行截断（`静态前缀` → `静` + `态前缀`）
+- 出现 `` 替换符
+- 标题/区块多次重绘叠在一起
+
+### 原因（叠加）
+
+1. **超高**：243 逻辑行远超终端可视高度（~40–50 行），一屏装不下
+2. **折行**：每行 display width ≈ 88 列，80 列终端下 1 逻辑行 → 2 物理行（`Text` 默认 `wrap="wrap"`）
+3. **增量 diff 错位**：末行每秒 append 1 字，Silvery 只 patch 变更 cell；折行 + 超高后逻辑行与物理行映射错位 → 旧帧残影、双宽字被半覆盖
+
+### 与 demo 原意
+
+本 demo 想观察：**静态 120 行 memo 后，末行 append 时前缀会不会闪**。
+
+当前花屏先淹没了「静态区是否 re-render」的观察 → 说明 Silvery 在 **超长可折行内容 + 增量更新** 路径上还不稳。这是 renderer 边界问题，不是用法能完全规避。
+
+### 若要单独验证「闪不闪」
+
+需隔离变量（本 repo 未做）：拉大 `cols/rows`、减行数、`wrap="truncate"`、或 `overflow="scroll"` 固定高度。

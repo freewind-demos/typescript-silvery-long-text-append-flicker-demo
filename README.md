@@ -43,6 +43,12 @@ pnpm start
 
 当前花屏先淹没了「静态区是否 re-render」的观察 → 说明 Silvery 在 **超长可折行内容 + 增量更新** 路径上还不稳。这是 renderer 边界问题，不是用法能完全规避。
 
-### 若要单独验证「闪不闪」
+### 缓解（本 repo 已做）
 
-需隔离变量（本 repo 未做）：拉大 `cols/rows`、减行数、`wrap="truncate"`、或 `overflow="scroll"` 固定高度。
+正文用 Silvery `ScrollArea` 同款滚动容器包裹，且 **`render(..., { mouse: true })`** 开启 SGR 鼠标追踪（默认 false，滚轮无效）。
+
+键盘兜底：↑↓ / j k / PgUp PgDn。标题/说明行固定在外层，仅内容区滚动。
+
+### 若仍花屏，可继续隔离变量
+
+拉大 `cols/rows`、减行数、或 `wrap="truncate"` 避免折行。

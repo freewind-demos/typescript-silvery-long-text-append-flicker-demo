@@ -55,6 +55,8 @@ pnpm start
 
 键盘兜底：↑↓ / j k / PgUp PgDn。标题/说明行固定在外层，仅内容区滚动。
 
+**滚动条**：不支持终端自带的 Native 滚动条；整体表现尚可，ScrollArea 内部有模拟滚动条。
+
 ### 若仍花屏，可继续隔离变量
 
 拉大 `cols/rows`、减行数、或 `wrap="truncate"` 避免折行。
